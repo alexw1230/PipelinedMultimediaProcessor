@@ -19,8 +19,7 @@
 // 
 //////////////////////////////////////////////////////////////////////////////////
 
-//32 x 128 register file, 3 combinational reads, 1 write on the rising edge
-//a read of the register being written this cycle gets the new value
+//32 x 128 register file, 3 reads, 1 write on the rising edge of clk
 module reg_file(
     input logic clk, rst,
     input logic [4:0] rs1_addr, rs2_addr, rs3_addr,

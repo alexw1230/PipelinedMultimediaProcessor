@@ -68,17 +68,13 @@ module alu_tb;
              (!exp_we || rd === exp_rd);
 
         if (ok) begin
-            $display("PASS %-8s rd=%h we=%b dest=r%0d", name, rd, write_en, dest_reg);
+            $display("PASS %-8s rd=%h we=%b dest=$%0d", name, rd, write_en, dest_reg);
         end else begin
             num_errors++;
             $display("FAIL %-8s instr=%h", name, instr);
             $display("    rs1=%h rs2=%h rs3=%h", a, b, c);
-            $display("    got rd=%h we=%b dest=r%0d", rd, write_en, dest_reg);
-            $display("    exp rd=%h we=%b dest=r%0d", exp_rd, exp_we, instr[4:0]);
-
-            // stop on the first failure so the waveform ends at the bad test
-            $fatal(1, "Stopping: test '%s' failed (%0d of %0d run so far passed)",
-                   name, num_tests - 1, num_tests);
+            $display("    got rd=%h we=%b dest=$%0d", rd, write_en, dest_reg);
+            $display("    exp rd=%h we=%b dest=$%0d", exp_rd, exp_we, instr[4:0]);
         end
     endtask
 
@@ -767,12 +763,12 @@ module alu_tb;
             '0, '0,
             128'h0000_0020_0000_0000_0000_001F_0000_0000, 1'b1);
 
-        // c) edge: 1s below the leading 1 don't count, don't-care 1111
+        // d) edge: 1s below the leading 1 don't count, don't-care 1111
         // Word 3: 0000_0003 -> 30 (0x1E)
         // Word 2: 0001_FFFF -> 15
         // Word 1: 07FF_FFFF -> 5
         // Word 0: 1000_0001 -> 3
-        check("CNTLZ 3", {2'b11, 4'b1111, 4'b1100, 5'd2, 5'd1, 5'd30},
+        check("CNTLZ 4", {2'b11, 4'b1111, 4'b1100, 5'd2, 5'd1, 5'd30},
             128'h0000_0003_0001_FFFF_07FF_FFFF_1000_0001,
             '0, '0,
             128'h0000_001E_0000_000F_0000_0005_0000_0003, 1'b1);
@@ -886,7 +882,7 @@ module alu_tb;
             '0,
             128'h7FFF_8000_7FFF_8000_8001_0000_0000_FFFF, 1'b1);
 
-        // Summary (only reached if every test passed)
+        // Summary
         $display("------------------------------------------------");
         $display("%0d tests, %0d errors -> %s", num_tests, num_errors,
                  (num_errors == 0) ? "ALL PASSED" : "FAILURES");

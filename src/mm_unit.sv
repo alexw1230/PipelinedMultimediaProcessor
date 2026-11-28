@@ -19,7 +19,7 @@
 // 
 //////////////////////////////////////////////////////////////////////////////////
 
-//top level of the 4-stage pipelined multimedia unit
+//top level
 //IF -> IF/ID -> ID -> ID/EX -> EX -> EX/WB -> WB
 //instances and wires only
 module mm_unit(
@@ -59,7 +59,7 @@ module mm_unit(
     logic [4:0] wb_wr_addr;
     logic [127:0] wb_wr_data;
 
-    //stage 1
+    //IF + IF/ID REG
     if_stage u_if (
         .clk(clk), .rst(rst),
         .if_pc(if_pc), .if_instr(if_instr), .done(done)
@@ -71,7 +71,7 @@ module mm_unit(
         .id_instr(id_instr), .id_pc(id_pc)
     );
 
-    //stage 2, written by WB through the wb_wr port
+    //ID + ID/EX
     id_stage u_id (
         .clk(clk), .rst(rst),
         .id_instr(id_instr),
@@ -94,7 +94,7 @@ module mm_unit(
         .ex_uses_rs1(ex_uses_rs1), .ex_uses_rs2(ex_uses_rs2), .ex_uses_rs3(ex_uses_rs3)
     );
 
-    //forwarding from EX/WB into EX
+    //FORWARD UNIT
     fwd_unit u_fwd (
         .wb_write_en(wb_write_en), .wb_dest_reg(wb_dest_reg),
         .ex_rs1_addr(ex_rs1_addr), .ex_rs2_addr(ex_rs2_addr), .ex_rs3_addr(ex_rs3_addr),
@@ -102,7 +102,7 @@ module mm_unit(
         .fwd_rs1(fwd_rs1), .fwd_rs2(fwd_rs2), .fwd_rs3(fwd_rs3)
     );
 
-    //stage 3
+    //EX + EX/WB
     ex_stage u_ex (
         .ex_instr(ex_instr),
         .ex_rs1_data(ex_rs1_data), .ex_rs2_data(ex_rs2_data), .ex_rs3_data(ex_rs3_data),
@@ -119,7 +119,7 @@ module mm_unit(
         .wb_result(wb_result), .wb_write_en(wb_write_en), .wb_dest_reg(wb_dest_reg)
     );
 
-    //stage 4
+    //WB
     wb_stage u_wb (
         .wb_result(wb_result), .wb_write_en(wb_write_en), .wb_dest_reg(wb_dest_reg),
         .wb_wr_en(wb_wr_en), .wb_wr_addr(wb_wr_addr), .wb_wr_data(wb_wr_data)

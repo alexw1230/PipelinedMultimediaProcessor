@@ -19,7 +19,7 @@
 // 
 //////////////////////////////////////////////////////////////////////////////////
 
-//stage 3: forwarding muxes in front of the ALU
+//forwarding muxes in front of the ALU
 module ex_stage(
     input logic [24:0] ex_instr,
     input logic [127:0] ex_rs1_data, ex_rs2_data, ex_rs3_data,
@@ -39,6 +39,6 @@ module ex_stage(
     alu u_alu(.instruction(ex_instr), .rs1(ex_alu_rs1), .rs2(ex_alu_rs2), .rs3(ex_alu_rs3),
         .rd(ex_result), .write_en(alu_write_en), .dest_reg(ex_dest_reg));
 
-    //r0 is hardwired to 0, so a write to it is dropped
+    //$0 is hardwired to 0, so a write to it is dropped
     assign ex_write_en = alu_write_en && (ex_dest_reg != 5'd0);
 endmodule

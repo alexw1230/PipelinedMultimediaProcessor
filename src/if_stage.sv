@@ -19,8 +19,8 @@
 // 
 //////////////////////////////////////////////////////////////////////////////////
 
-//stage 1: fetch at pc, then pc + 1
-//after slot 63 is fetched done sets, pc holds at 63 and fetch gives NOP
+//fetch inst at pc, then increment
+//after slot 63 is fetched done flag sets, pc holds at 63 and fetch outps NOP
 module if_stage import pipeline_consts_pkg::*;(
     input logic clk, rst,
     output logic [5:0] if_pc,

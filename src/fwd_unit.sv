@@ -19,7 +19,8 @@
 // 
 //////////////////////////////////////////////////////////////////////////////////
 
-//forward the EX/WB result when WB writes a register that EX really reads
+//fwd the WB value to EX instead of read val if the reg being read is the one being written
+//will not fwd if is a non forwarding inst
 module fwd_unit(
     input logic wb_write_en,
     input logic [4:0] wb_dest_reg,

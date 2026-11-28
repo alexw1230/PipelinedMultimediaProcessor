@@ -20,6 +20,6 @@
 //////////////////////////////////////////////////////////////////////////////////
 
 package pipeline_consts_pkg;
-    //R3 with opcode 0000, never writes
+    //Literally just the NOP code, makes it cleaner elsewhere
     localparam logic [24:0] NOP_INSTR = 25'h1800000;
 endpackage

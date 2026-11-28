@@ -19,7 +19,7 @@
 // 
 //////////////////////////////////////////////////////////////////////////////////
 
-//stage 4: drive the register file write port, the write lands at the edge that ends WB
+//drive the reg file write port, the write lands at the edge that ends WB
 module wb_stage(
     input logic [127:0] wb_result,
     input logic wb_write_en,

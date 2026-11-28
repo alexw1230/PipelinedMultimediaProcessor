@@ -21,10 +21,10 @@
 
 module mm_unit_tb import pipeline_consts_pkg::*;;
 
-    //base name of the test, the only line that changes between tests
+    //name of the program - PROG.mem (main.mem)
+    //exp val - PROG_exp.mem (main_exp.mem)
     parameter string PROG = "main";
 
-    // DUT signals
     logic clk;
     logic rst;
     logic done;
@@ -47,12 +47,10 @@ module mm_unit_tb import pipeline_consts_pkg::*;;
     int cycle;
     int errors;
 
-    string R4_NAMES [0:7] = '{"SIMALS", "SIMAHS", "SIMSLS", "SIMSHS",
-        "SLMALS", "SLMAHS", "SLMSLS", "SLMSHS"};
-    string R3_NAMES [0:15] = '{"NOP", "ABSDB", "AU", "CNT1W", "AHS", "AND", "BCW", "MAXWS",
-        "MINWS", "MLHU", "MLHCU", "OR", "CNTLZ", "ROTW", "SFWU", "SFHS"};
+    string R4_NAMES [0:7] = '{"SIMALS", "SIMAHS", "SIMSLS", "SIMSHS", "SLMALS", "SLMAHS", "SLMSLS", "SLMSHS"};
+    string R3_NAMES [0:15] = '{"NOP", "ABSDB", "AU", "CNT1W", "AHS", "AND", "BCW", "MAXWS", "MINWS", "MLHU", "MLHCU", "OR", "CNTLZ", "ROTW", "SFWU", "SFHS"};
 
-    //turn an instruction back into assembly, testbench only
+    //turn an instruction back into assembly, for reporting purposes ONLY
     function automatic string disasm(input logic [24:0] i);
         logic [3:0] op;
         op = i[18:15];
@@ -74,13 +72,12 @@ module mm_unit_tb import pipeline_consts_pkg::*;;
         return $sformatf("%s $%0d, $%0d, $%0d", R3_NAMES[op], i[4:0], i[9:5], i[14:10]);
     endfunction
 
-    //128 bits as hex with an underscore between halfwords
+    //128bit hex with an underscore between halfwords
     function automatic string hx(input logic [127:0] v);
         return $sformatf("%h_%h_%h_%h_%h_%h_%h_%h", v[127:112], v[111:96], v[95:80], v[79:64],
             v[63:48], v[47:32], v[31:16], v[15:0]);
     endfunction
 
-    //one source line, a dash when the instruction does not read it
     task automatic src_line(
         input string name,
         input logic uses,
@@ -97,7 +94,7 @@ module mm_unit_tb import pipeline_consts_pkg::*;;
         end
     endtask
 
-    //one block per cycle, sampled at the falling edge
+    //cycle block print, sampled at the falling edge
     task automatic log_cycle();
         $fdisplay(fd, "==== Cycle %0d  done=%b ====", cycle, done);
         $fdisplay(fd, "IF  pc=%0d instr=%h  %s", dut.if_pc, dut.if_instr, disasm(dut.if_instr));
@@ -115,7 +112,6 @@ module mm_unit_tb import pipeline_consts_pkg::*;;
         $fdisplay(fd, "");
     endtask
 
-    // Test run
     initial begin
         string prog_file;
         string exp_file;
@@ -123,11 +119,12 @@ module mm_unit_tb import pipeline_consts_pkg::*;;
         int chk;
         logic [127:0] got;
 
+        //as stated before
         prog_file = {PROG, ".mem"};
-        exp_file = {PROG, "_exp.mem"};
+        exp_file = {PROG, "_exp.mem"}; 
         res_file = {PROG, "_results.txt"};
 
-        //stop early if either input file is missing
+        //terminate if files DNE
         chk = $fopen(prog_file, "r");
         if (chk == 0) begin
             $fatal(1, "Cannot open %s, is it added as a simulation source", prog_file);
@@ -139,7 +136,7 @@ module mm_unit_tb import pipeline_consts_pkg::*;;
         end
         $fclose(chk);
 
-        //fill the buffer with NOP, then load the program over it
+        //fill the buffer with NOP first, then load the program over it
         for (int k = 0; k < 64; k++) begin
             dut.u_if.u_buf.mem[k] = NOP_INSTR;
         end
@@ -150,24 +147,24 @@ module mm_unit_tb import pipeline_consts_pkg::*;;
         $fdisplay(fd, "Results for %s", prog_file);
         $fdisplay(fd, "");
 
-        //two reset edges, release on a falling edge
+        //reset twice for insurance
         rst = 1'b1;
         repeat (2) @(posedge clk);
         @(negedge clk);
         rst = 1'b0;
 
-        //cycle 1 has slot 0 in IF, log every cycle until done
+        //execute until done is set
         cycle = 1;
         while (!done) begin
             log_cycle();
-            if (cycle == 200) begin
+            if (cycle == 200) begin //safety measure in case I am stupid
                 $fatal(1, "done never set after 200 cycles");
             end
             @(negedge clk);
             cycle++;
         end
 
-        //slot 63 is in ID now, log it through EX and WB
+        //3 extra cycles to clear pipeline
         repeat (2) begin
             log_cycle();
             @(negedge clk);
@@ -179,7 +176,7 @@ module mm_unit_tb import pipeline_consts_pkg::*;;
         @(posedge clk);
         #1;
 
-        //compare all 32 registers, report every mismatch
+        //compare all registers, report every mismatch from exp val
         errors = 0;
         $fdisplay(fd, "==== Final registers ====");
         for (int n = 0; n < 32; n++) begin
@@ -196,7 +193,7 @@ module mm_unit_tb import pipeline_consts_pkg::*;;
         $fdisplay(fd, "%s: %0d registers do not match %s", (errors == 0) ? "PASS" : "FAIL", errors, exp_file);
         $fclose(fd);
 
-        // Summary
+        //final summary
         $display("------------------------------------------------");
         $display("%s: 32 registers, %0d errors after %0d cycles -> %s", PROG, errors, cycle,
                  (errors == 0) ? "ALL PASSED" : "FAILURES");

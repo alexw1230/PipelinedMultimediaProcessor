@@ -19,7 +19,7 @@
 // 
 //////////////////////////////////////////////////////////////////////////////////
 
-//stage 2: decode the source registers and read them from the register file
+//decode the src regs and read them from the reg file
 module id_stage(
     input logic clk, rst,
     input logic [24:0] id_instr,
@@ -35,7 +35,7 @@ module id_stage(
     logic [3:0] r3_op;
     logic rf_rs1_byp, rf_rs2_byp, rf_rs3_byp;
 
-    //0x is LI, 10 is R4, 11 is R3, only bits 18:15 pick the R3 op
+    //0- is LI, 10 is R4, 11 is R3, bits 18-15 pick the R3 op
     assign is_li = ~id_instr[24];
     assign is_r4 = (id_instr[24:23] == 2'b10);
     assign is_r3 = (id_instr[24:23] == 2'b11);
@@ -46,12 +46,12 @@ module id_stage(
     assign id_rs2_addr = id_instr[14:10];
     assign id_rs3_addr = id_instr[19:15];
 
-    //everything but NOP reads rs1
+    //all but nop reads rs1
     assign id_uses_rs1 = ~(is_r3 && (r3_op == 4'b0000));
     //only R4 reads rs3
     assign id_uses_rs3 = is_r4;
 
-    //rs2 is read by every R4 op and the two-source R3 ops
+    //rs2 is read by every R4 op and the R3 ops w/ 2 srcs
     always_comb begin
         id_uses_rs2 = 1'b0;
         if (is_r4) begin
@@ -68,7 +68,7 @@ module id_stage(
                 4'b0111: id_uses_rs2 = 1'b1; // MAXWS
                 4'b1000: id_uses_rs2 = 1'b1; // MINWS
                 4'b1001: id_uses_rs2 = 1'b1; // MLHU
-                4'b1010: id_uses_rs2 = 1'b0; // MLHCU, rs2 field is a constant
+                4'b1010: id_uses_rs2 = 1'b0; // MLHCU, rs2 field is const
                 4'b1011: id_uses_rs2 = 1'b1; // OR
                 4'b1100: id_uses_rs2 = 1'b0; // CNTLZ
                 4'b1101: id_uses_rs2 = 1'b1; // ROTW
@@ -84,7 +84,7 @@ module id_stage(
         .rs1_data(id_rs1_data), .rs2_data(id_rs2_data), .rs3_data(id_rs3_data),
         .rs1_byp(rf_rs1_byp), .rs2_byp(rf_rs2_byp), .rs3_byp(rf_rs3_byp));
 
-    //a bypass only counts on a source the instruction really reads
+    //a bypass only counts on a source the instruction actually reads
     assign id_rs1_byp = rf_rs1_byp && id_uses_rs1;
     assign id_rs2_byp = rf_rs2_byp && id_uses_rs2;
     assign id_rs3_byp = rf_rs3_byp && id_uses_rs3;

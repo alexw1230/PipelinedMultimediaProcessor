@@ -19,7 +19,7 @@
 // 
 //////////////////////////////////////////////////////////////////////////////////
 
-//64 x 25 instruction buffer, combinational read, filled by the testbench
+//64 x 25bit instruction buffer, filled by the tb
 module instr_buffer(
     input logic [5:0] addr,
     output logic [24:0] instr
